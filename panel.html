@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body class="panel">
+<p id="msg" role="status" hidden></p>
+<section>
+  <h2>In this paragraph</h2>
+  <div id="here" aria-live="polite"><p class="empty">Reading the document…</p></div>
+</section>
+<section>
+  <h2>All references <span id="count"></span><button id="refresh" class="link" title="Read the document again">Refresh</button></h2>
+  <input id="q" type="search" placeholder="Search author, title, year or number" autocomplete="off" aria-label="Search the references">
+  <div id="all"></div>
+  <p id="help" class="empty" hidden>References show up here when they were inserted with Zotero's Word plugin and are still linked. Citations typed by hand, or unlinked with <i>Unlink Citations</i>, are plain text.</p>
+</section>
+<script src="cites.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

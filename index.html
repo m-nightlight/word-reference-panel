@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reference panel for Word</title><link rel="stylesheet" href="style.css"></head>
+<body class="page">
+<h1>Reference panel for Word</h1>
+<p>Shows the title, authors and year behind <b>[12]</b> in a panel beside the text, for documents whose references were inserted with Zotero. You do not need Zotero yourself.</p>
+<p><a href="manifest.xml" download><b>Download manifest.xml</b></a>, then follow the steps for your computer.</p>
+
+<h2>Word for Mac</h2>
+<ol>
+<li>In Finder, choose <b>Go → Go to Folder…</b> and paste <code>~/Library/Containers/com.microsoft.Word/Data/Documents</code></li>
+<li>Make a folder there named <code>wef</code> if there is none, and put <code>manifest.xml</code> in it.</li>
+<li>Quit Word and open it again. Open a document, then <b>Home → Add-ins → Reference panel</b>.</li>
+</ol>
+
+<h2>Word for Windows</h2>
+<ol>
+<li>Make a folder, for example <code>C:\WordAddins</code>, and put <code>manifest.xml</code> in it.</li>
+<li>Right-click the folder: <b>Properties → Sharing → Share…</b>, share it with yourself, and copy the network path shown (like <code>\\MY-PC\WordAddins</code>).</li>
+<li>In Word: <b>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</b>. Paste the path as <b>Catalog Url</b>, click <b>Add catalog</b>, tick <b>Show in Menu</b>, click OK.</li>
+<li>Restart Word. Choose <b>Home → Add-ins → Advanced</b> (or <b>More Add-ins</b>), then <b>Shared Folder → Reference panel → Add</b>.</li>
+</ol>
+<p>On a work or university computer these settings may be locked. The IT department can then add <code>manifest.xml</code> for you.</p>
+
+<h2>Word on the web</h2>
+<p><b>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</b>, and choose <code>manifest.xml</code>.</p>
+
+<h2>Privacy</h2>
+<p>The panel reads the open document inside Word. It changes nothing, stores nothing and sends nothing from the document anywhere. Word may still say that the add-in “can read and make changes to your document”: Microsoft has one permission for the functions it uses. The DOI links open the publisher's page when you click them.</p>
+</body></html>
