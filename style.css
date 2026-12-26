@@ -16,3 +16,5 @@ input{width:100%;font:inherit;padding:6px 8px;margin:4px 0 8px;border:1px solid 
 #msg{background:#fff4ce;color:#333;padding:8px;border-radius:4px}
 .page{max-width:680px;margin:0 auto;padding:24px 20px 60px;font-size:16px}.page h2{font-size:19px;margin-top:32px;display:block}
 .page code{background:rgba(128,128,128,.18);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}.page a{color:var(--acc)}.page li{margin:6px 0}
+[hidden]{display:none!important}
+.langs{display:flex;gap:16px;justify-content:flex-end}.langs a[aria-current]{color:inherit;font-weight:600;text-decoration:none}
