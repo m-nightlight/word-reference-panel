@@ -6,7 +6,7 @@ styles such as IEEE. It reads what Zotero's Word plugin stores in the document, 
 
 **Install:** see `index.html`, published at https://m-nightlight.github.io/word-reference-panel/
 
-**Open on click (optional):** tick *Open this panel when I click a citation* in the panel, and save the document. From then on the panel opens by itself in that document when the cursor lands in a citation. It needs the
+**Open on click (optional):** switch on *Open when I click a citation* in the panel, and save the document. From then on the panel opens by itself in that document when the cursor lands in a citation. It needs the
 shared runtime (Word 16.61 on Mac, version 2205 on Windows) and `manifest.xml` 1.1 or later. Word stores the choice in the document.
 
 ## Limits
@@ -21,3 +21,4 @@ shared runtime (Word 16.61 on Mac, version 2205 on Windows) and `manifest.xml` 1
 - `cites.js` reads the citations; `panel.html`, `panel.js` and `style.css` are the panel; `manifest.xml` tells Word where it is.
 - No build step. GitHub Pages serves the `main` branch as it is. To host it elsewhere, change the addresses in `manifest.xml`.
 - Tests: `node --test`
+- `fonts/` holds Newsreader, under the SIL Open Font License (`fonts/OFL.txt`).

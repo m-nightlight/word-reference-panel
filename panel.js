@@ -1,5 +1,5 @@
 /* The panel beside the text. It only reads the document; nothing is sent. The one thing it can store in the
-   document is Word's own "start this add-in" setting, when "Open this panel when I click a citation" is ticked. */
+   document is Word's own "start this add-in" setting, when "Open when I click a citation" is ticked. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -111,9 +111,8 @@
     r.append(num);
     const b = el('div', 'body'); r.append(b);
     b.append(el('div', 'title', s.title || 'No details stored for this source'));
-    b.append(el('div', 'by', [Cites.authors(s.names), s.year].filter(Boolean).join(', ')));
-    if (s.where) b.append(el('div', 'where', s.where));
-    if (full && s.abstract) { const d = el('details'); d.append(el('summary', '', 'Abstract'), el('p', '', s.abstract)); b.append(d); }
+    const meta = el('div', 'meta'); meta.append(el('span', 'by', [Cites.authors(s.names), s.year].filter(Boolean).join(', ')));
+    if (s.where) { if (full) meta.firstChild.append(s.year || s.names.length ? '. ' : '', el('i', '', s.where)); else r.title = s.where; }
     const acts = el('div', 'acts'), n = s.at.length;
     if (DOC.jump && n) {
       const go = el('button', 'link', n === 1 ? 'Show in text' : 'Show in text (' + n + ')');
@@ -122,7 +121,13 @@
     } else if (n) acts.append(el('span', 'by', 'Cited ' + (n === 1 ? 'once' : n + ' times')));
     const href = s.doi ? 'https://doi.org/' + encodeURI(s.doi) : s.url;
     if (href) { const a = el('a', 'link', s.doi ? 'DOI' : 'Web page'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a); }
-    b.append(acts);
+    let abs = null;
+    if (full && s.abstract) {
+      abs = el('p', 'abs', s.abstract); abs.hidden = true;
+      const t = el('button', 'link', 'Abstract'); t.setAttribute('aria-expanded', 'false');
+      t.onclick = () => { abs.hidden = !abs.hidden; t.setAttribute('aria-expanded', String(!abs.hidden)); }; acts.append(t);
+    }
+    meta.append(acts); b.append(meta); if (abs) b.append(abs);
     return r;
   }
   function drawHere() {
