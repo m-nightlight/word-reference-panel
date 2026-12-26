@@ -1,9 +1,9 @@
-/* The panel beside the text. It only reads the document; nothing is sent. The one thing it can store in the
-   document is Word's own "start this add-in" setting, when "Open when I click a citation" is ticked. */
+/* The panel beside the text. It only reads the document; nothing is changed, stored or sent. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  let DOC = { sources: [], cites: [] }, here = [], canJump = false, ready = false;
+  let DOC = { sources: [], cites: [] }, here = [], clicked = [], canJump = false, ready = false;
+  const tried = new Set(); // paragraphs the whole document was read again for
   const nth = {}; // which of a source's places was shown last
 
   /* ----- reading ----- */
@@ -27,19 +27,36 @@
     });
     drawAll();
   }
+  // The references of the paragraph and which of them the cursor is in, in as few round trips to Word as possible
   async function readHere() {
+    let at = null;
     const fields = await Word.run(async ctx => {
-      const ps = ctx.document.getSelection().paragraphs; ps.load('items'); await ctx.sync();
-      const items = ps.items.slice(0, 20); // with much selected, the first paragraphs are enough
-      if (!canJump) { const out = []; for (const p of items) out.push(...await readRange(ctx, p)); return out; }
-      items.forEach(p => p.fields.load(FIELDS)); await ctx.sync();
-      return items.flatMap(p => p.fields.items.map(x => ({ code: x.code, text: x.result.text })));
+      const sel = ctx.document.getSelection(), ps = sel.paragraphs; ps.load('items');
+      if (!canJump) {
+        await ctx.sync();
+        const out = []; for (const p of ps.items.slice(0, 20)) out.push(...await readRange(ctx, p)); return out;
+      }
+      const first = ps.getFirst().fields; first.load(FIELDS); sel.load('isEmpty'); await ctx.sync();
+      const more = ps.items.slice(1, 20); more.forEach(p => p.fields.load(FIELDS)); // with much selected, the first paragraphs are enough
+      const cites = more.length ? [] : first.items.filter(x => Cites.parseCode(x.code));
+      const where = cites.map(x => x.result.compareLocationWith(sel));
+      if (more.length || cites.length) await ctx.sync();
+      const i = where.findIndex((w, i) => w.value === 'Contains' || w.value === 'Equal' ||
+        // at its very edge the cursor may as well be in the text beside it, unless the citation is too short to have a middle
+        /^Contains(Start|End)$/.test(w.value) && (!sel.isEmpty || cites[i].result.text.trim().length < 2));
+      if (i >= 0) at = cites[i].code;
+      return [...first.items, ...more.flatMap(p => p.fields.items)].map(x => ({ code: x.code, text: x.result.text }));
     });
     const cites = Cites.collect(fields).cites, known = new Map(DOC.sources.map(s => [s.key, s]));
     here = [...new Set(cites.flatMap(c => c.keys))];
+    clicked = at ? Cites.parseCode(at).items.map(it => it.key) : [];
     // a new source, or other numbers than before: Zotero has changed the document since it was read
-    return here.some(k => !known.has(k)) || cites.some(c => c.nums.length === c.keys.length && c.nums.length &&
+    const stale = here.some(k => !known.has(k)) || cites.some(c => c.nums.length === c.keys.length && c.nums.length &&
       c.keys.map(k => (known.get(k) || {}).number).sort((a, b) => a - b).join() !== [...c.nums].sort((a, b) => a - b).join());
+    // a paragraph that still differs after the whole document was read is not worth reading it all for again
+    const sign = stale ? JSON.stringify(cites.map(c => [c.keys, c.nums])) : '', again = stale && !tried.has(sign);
+    if (stale) tried.add(sign);
+    return again;
   }
 
   // One reading at a time; what is asked for meanwhile is done once, after it
@@ -49,58 +66,13 @@
     busy = true; $('refresh').disabled = true;
     try {
       if (all) await readAll();
-      if (await readHere() && !all) { await readAll(); }
+      const stale = await readHere();
+      if (stale && !all) { drawHere(); await readAll(); }
       drawHere(); say('');
     } catch (e) { say('Could not read the document: ' + (e.message || e)); }
     busy = false; $('refresh').disabled = false;
     if (next != null) { const n = next; next = null; update(n); }
   }
-
-  /* ----- the citation under the cursor, and opening the panel for it -----
-     With the shared runtime in manifest.xml this page keeps running when the panel is closed, and in documents where
-     the option is on Word starts it, hidden, with the document. An older manifest.xml or Word has none of this. */
-  let auto = false, shown = null, last = null, clicked = []; // shown: null until Word has said; last: the citation it was opened for
-  async function underCursor() { // → the field code of the citation the cursor is in, or null
-    if (!canJump) return null;
-    return Word.run(async ctx => {
-      const sel = ctx.document.getSelection(), fs = sel.paragraphs.getFirst().fields;
-      sel.load('isEmpty'); fs.load(FIELDS); await ctx.sync();
-      const cites = fs.items.filter(x => Cites.parseCode(x.code));
-      if (!cites.length) return null;
-      const at = cites.map(x => x.result.compareLocationWith(sel)); await ctx.sync();
-      const i = at.findIndex((a, i) => a.value === 'Contains' || a.value === 'Equal' ||
-        // at its very edge the cursor may as well be in the text beside it, unless the citation is too short to have a middle
-        /^Contains(Start|End)$/.test(a.value) && (!sel.isEmpty || cites[i].result.text.trim().length < 2));
-      return i < 0 ? null : cites[i].code;
-    });
-  }
-  async function moved() {
-    let code = null;
-    try { code = await underCursor(); } catch (e) { /* the text changed meanwhile: the next move will tell */ }
-    clicked = code ? Cites.parseCode(code).items.map(it => it.key) : [];
-    const unsure = shown === null && auto; // started by Word or by the button? Showing a panel that is open does no harm
-    if (shown !== false && !(unsure && code)) { last = code; return update(false); }
-    if (!code) { last = null; return; }
-    if (!auto || code === last) return; // closed by hand: stays closed until another citation, or this one again later
-    last = code;
-    try { await Office.addin.showAsTaskpane(); if (!shown || unsure) { shown = true; update(true); } } catch (e) { /* stays closed */ }
-  }
-  async function setUpAuto() {
-    try {
-      if (!canJump || !Office.context.requirements.isSetSupported('SharedRuntime', '1.1')) return;
-      auto = await Office.addin.getStartupBehavior() === Office.StartupBehavior.load;
-      await Office.addin.onVisibilityModeChanged(m => {
-        const was = shown; shown = m.visibilityMode === Office.VisibilityMode.taskpane;
-        if (shown && was === false) update(true);
-      });
-    } catch (e) { return; } // installed with an older manifest.xml
-    $('auto').checked = auto; $('autobox').hidden = false;
-  }
-  $('auto').addEventListener('change', async () => {
-    const on = $('auto').checked;
-    try { await Office.addin.setStartupBehavior(on ? Office.StartupBehavior.load : Office.StartupBehavior.none); auto = on; shown = true; }
-    catch (e) { $('auto').checked = auto; say('Could not save the choice: ' + (e.message || e)); }
-  });
 
   /* ----- drawing: only textContent, as the text comes from the document ----- */
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -163,13 +135,13 @@
 
   /* ----- start ----- */
   $('q').addEventListener('input', drawAll);
-  $('refresh').addEventListener('click', () => ready && update(true));
+  $('refresh').addEventListener('click', () => { if (ready) { tried.clear(); update(true); } });
   if (typeof Office === 'undefined') { say('This page is the panel of a Word add-in. Open it from Word.'); return; }
   Office.onReady(info => {
     if (info.host !== Office.HostType.Word) { say('This page is the panel of a Word add-in. Open it from Word.'); return; }
     canJump = Office.context.requirements.isSetSupported('WordApi', '1.4');
     ready = true;
-    Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, () => { clearTimeout(timer); timer = setTimeout(moved, 250); });
-    setUpAuto(); update(true);
+    Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, () => { clearTimeout(timer); timer = setTimeout(() => update(false), 80); });
+    update(true);
   });
 })();

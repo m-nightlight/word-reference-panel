@@ -34,15 +34,6 @@ body{margin:0;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color
 .list{flex:1}.find{position:sticky;top:0;z-index:1;background:var(--bg);padding:14px 0 8px;margin-bottom:2px}
 input[type=search]{width:100%;font:inherit;padding:7px 10px;margin-top:8px;border:1px solid var(--line);border-radius:5px;background:var(--side);color:var(--ink)}
 input[type=search]::placeholder{color:var(--mu)}
-/* the option: a switch along the lower edge */
-#autobox{position:sticky;bottom:0;margin:12px 0 0;padding:10px 16px;background:var(--side);border-top:1px solid var(--line)}
-#autobox label{display:flex;gap:10px;align-items:center;justify-content:space-between;cursor:pointer}
-#autobox span{display:block;color:var(--mu);font-size:12px;margin-top:3px}
-#auto{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:32px;height:18px;margin:0;border-radius:9px;background:var(--mu);cursor:pointer;transition:background .15s}
-#auto::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:left .15s}
-#auto:checked{background:var(--acc)}#auto:checked::after{left:16px}
-@media (prefers-reduced-motion:reduce){#auto,#auto::after{transition:none}}
-
 /* the install page */
 .page{font-size:16px;line-height:1.55}.page main,.langs{max-width:680px;margin:0 auto;padding:0 20px}.page main{padding-bottom:60px}
 .langs{display:flex;gap:16px;justify-content:flex-end;padding-top:20px;font-size:14px}.langs a[aria-current]{color:inherit;font-weight:600;text-decoration:none}
