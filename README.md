@@ -6,6 +6,9 @@ styles such as IEEE. It reads what Zotero's Word plugin stores in the document, 
 
 **Install:** see `index.html`, published at https://m-nightlight.github.io/word-reference-panel/
 
+**Open on click (optional):** tick *Open this panel when I click a citation* in the panel, and save the document. From then on the panel opens by itself in that document when the cursor lands in a citation. It needs the
+shared runtime (Word 16.61 on Mac, version 2205 on Windows) and `manifest.xml` 1.1 or later. Word stores the choice in the document.
+
 ## Limits
 
 - Citations must be Zotero *fields* (the default) and still linked. Citations stored as bookmarks are not read.

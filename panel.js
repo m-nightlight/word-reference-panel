@@ -1,4 +1,5 @@
-/* The panel beside the text. It only reads the document; nothing is changed, stored or sent. */
+/* The panel beside the text. It only reads the document; nothing is sent. The one thing it can store in the
+   document is Word's own "start this add-in" setting, when "Open this panel when I click a citation" is ticked. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -55,10 +56,56 @@
     if (next != null) { const n = next; next = null; update(n); }
   }
 
+  /* ----- the citation under the cursor, and opening the panel for it -----
+     With the shared runtime in manifest.xml this page keeps running when the panel is closed, and in documents where
+     the option is on Word starts it, hidden, with the document. An older manifest.xml or Word has none of this. */
+  let auto = false, shown = null, last = null, clicked = []; // shown: null until Word has said; last: the citation it was opened for
+  async function underCursor() { // → the field code of the citation the cursor is in, or null
+    if (!canJump) return null;
+    return Word.run(async ctx => {
+      const sel = ctx.document.getSelection(), fs = sel.paragraphs.getFirst().fields;
+      sel.load('isEmpty'); fs.load(FIELDS); await ctx.sync();
+      const cites = fs.items.filter(x => Cites.parseCode(x.code));
+      if (!cites.length) return null;
+      const at = cites.map(x => x.result.compareLocationWith(sel)); await ctx.sync();
+      const i = at.findIndex((a, i) => a.value === 'Contains' || a.value === 'Equal' ||
+        // at its very edge the cursor may as well be in the text beside it, unless the citation is too short to have a middle
+        /^Contains(Start|End)$/.test(a.value) && (!sel.isEmpty || cites[i].result.text.trim().length < 2));
+      return i < 0 ? null : cites[i].code;
+    });
+  }
+  async function moved() {
+    let code = null;
+    try { code = await underCursor(); } catch (e) { /* the text changed meanwhile: the next move will tell */ }
+    clicked = code ? Cites.parseCode(code).items.map(it => it.key) : [];
+    const unsure = shown === null && auto; // started by Word or by the button? Showing a panel that is open does no harm
+    if (shown !== false && !(unsure && code)) { last = code; return update(false); }
+    if (!code) { last = null; return; }
+    if (!auto || code === last) return; // closed by hand: stays closed until another citation, or this one again later
+    last = code;
+    try { await Office.addin.showAsTaskpane(); if (!shown || unsure) { shown = true; update(true); } } catch (e) { /* stays closed */ }
+  }
+  async function setUpAuto() {
+    try {
+      if (!canJump || !Office.context.requirements.isSetSupported('SharedRuntime', '1.1')) return;
+      auto = await Office.addin.getStartupBehavior() === Office.StartupBehavior.load;
+      await Office.addin.onVisibilityModeChanged(m => {
+        const was = shown; shown = m.visibilityMode === Office.VisibilityMode.taskpane;
+        if (shown && was === false) update(true);
+      });
+    } catch (e) { return; } // installed with an older manifest.xml
+    $('auto').checked = auto; $('autobox').hidden = false;
+  }
+  $('auto').addEventListener('change', async () => {
+    const on = $('auto').checked;
+    try { await Office.addin.setStartupBehavior(on ? Office.StartupBehavior.load : Office.StartupBehavior.none); auto = on; shown = true; }
+    catch (e) { $('auto').checked = auto; say('Could not save the choice: ' + (e.message || e)); }
+  });
+
   /* ----- drawing: only textContent, as the text comes from the document ----- */
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   function row(s, full) {
-    const r = el('div', 'src');
+    const r = el('div', full && clicked.includes(s.key) ? 'src on' : 'src');
     const num = el('span', 'num', s.number != null ? '[' + s.number + ']' + (s.unsure ? '?' : '') : '•');
     if (s.unsure) num.title = 'Only cited together with others, so this number is a guess. A Zotero bibliography in the document settles it.';
     r.append(num);
@@ -80,7 +127,8 @@
   }
   function drawHere() {
     const by = new Map(DOC.sources.map(s => [s.key, s])), list = here.map(k => by.get(k)).filter(Boolean);
-    list.sort((a, b) => (a.number || 1e9) - (b.number || 1e9));
+    const on = s => clicked.includes(s.key) ? 0 : 1; // the one clicked first
+    list.sort((a, b) => on(a) - on(b) || (a.number || 1e9) - (b.number || 1e9));
     $('here').replaceChildren(...(list.length ? list.map(s => row(s, true)) : [el('p', 'empty', 'No references in this paragraph.')]));
   }
   function drawAll() {
@@ -116,7 +164,7 @@
     if (info.host !== Office.HostType.Word) { say('This page is the panel of a Word add-in. Open it from Word.'); return; }
     canJump = Office.context.requirements.isSetSupported('WordApi', '1.4');
     ready = true;
-    Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, () => { clearTimeout(timer); timer = setTimeout(() => update(false), 250); });
-    update(true);
+    Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged, () => { clearTimeout(timer); timer = setTimeout(moved, 250); });
+    setUpAuto(); update(true);
   });
 })();
