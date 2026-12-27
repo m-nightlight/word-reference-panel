@@ -1,31 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reference panel for Word</title><link rel="stylesheet" href="style.css?v=3"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reference panel for Word</title><link rel="stylesheet" href="style.css?v=4"></head>
 <body class="page">
 <nav class="langs" aria-label="Language"><a href="#en" lang="en">English</a><a href="#sv" lang="sv">Svenska</a></nav>
 <main id="en-text" lang="en">
 <h1>Reference panel for Word</h1>
 <p>Shows the title, authors and year behind <b>[12]</b> in a panel beside the text, for documents whose references were inserted with Zotero. You do not need Zotero yourself.</p>
-<p><a href="manifest.xml" download><b>Download manifest.xml</b></a>, then follow the steps for your computer.</p>
+<p>Follow the steps for your computer. It is installed for you only, and takes a minute.</p>
 
 <h2>Word for Mac</h2>
+<ol>
+<li>Open <b>Terminal</b> (press ⌘ Space, type <i>Terminal</i>), paste this line and press Enter:<div class="cmd"><code>curl -fsSL https://m-nightlight.github.io/word-reference-panel/install/install-mac.sh | bash</code><button type="button" data-done="Copied">Copy</button></div></li>
+<li>If the Mac asks whether Terminal may access data from other apps, choose <b>Allow</b>: the installer puts one small file in Word’s folder.</li>
+<li>When it says <i>Done</i>, quit Word (⌘Q) and open it again. Open a document, then <b>Home → Add-ins → Reference panel</b>.</li>
+</ol>
+<details><summary>Other ways, and how to remove it</summary>
+<p><b>With a file to double-click:</b> <a href="install/install-mac.zip" download>install-mac.zip</a>. The Mac stops it the first time, as it is not signed with a paid Apple account. Then go to <b>System Settings → Privacy &amp; Security</b>, choose <b>Open Anyway</b>, and open it again.</p>
+<p><b>By hand:</b></p>
+<p>Download <a href="manifest.xml" download>manifest.xml</a> first.</p>
 <ol>
 <li>In Finder, choose <b>Go → Go to Folder…</b> and paste <code>~/Library/Containers/com.microsoft.Word/Data/Documents</code></li>
 <li>Make a folder there named <code>wef</code> if there is none, and put <code>manifest.xml</code> in it.</li>
 <li>Quit Word and open it again. Open a document, then <b>Home → Add-ins → Reference panel</b>.</li>
 </ol>
+<p><b>Remove it:</b> run the same line in Terminal with <code>-s remove</code> added at the end.</p>
+</details>
 
 <h2>Word for Windows</h2>
+<ol>
+<li><a href="install/install-windows.cmd" download><b>Download the installer</b></a>. If the browser hesitates, choose <b>Keep</b>.</li>
+<li>Double-click the file. Windows warns about it, as it is not signed with a paid certificate: choose <b>More info → Run anyway</b>, or <b>Run</b>. It needs no administrator rights.</li>
+<li>When it says <i>Done</i>, close all Word windows and open Word again. The button <b>Reference panel</b> is on the <b>Home</b> tab.</li>
+</ol>
+<p>On a work or university computer this may be blocked. The IT department can then add <code>manifest.xml</code> for you.</p>
+<details><summary>Install by hand, or remove it</summary>
+<p>Download <a href="manifest.xml" download>manifest.xml</a> first.</p>
 <ol>
 <li>Make a folder, for example <code>C:\WordAddins</code>, and put <code>manifest.xml</code> in it.</li>
 <li>Right-click the folder: <b>Properties → Sharing → Share…</b>, share it with yourself, and copy the network path shown (like <code>\\MY-PC\WordAddins</code>).</li>
 <li>In Word: <b>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</b>. Paste the path as <b>Catalog Url</b>, click <b>Add catalog</b>, tick <b>Show in Menu</b>, click OK.</li>
 <li>Restart Word. Choose <b>Home → Add-ins → Advanced</b> (or <b>More Add-ins</b>), then <b>Shared Folder → Reference panel → Add</b>.</li>
 </ol>
-<p>On a work or university computer these settings may be locked. The IT department can then add <code>manifest.xml</code> for you.</p>
+<p><b>Remove it:</b> open the installer again, type R and press Enter.</p>
+</details>
 
 <h2>Word on the web</h2>
-<p><b>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</b>, and choose <code>manifest.xml</code>.</p>
+<p><b>Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in</b>, and choose <a href="manifest.xml" download>manifest.xml</a>.</p>
 
 <h2>Privacy</h2>
 <p>The panel reads the open document inside Word. It changes nothing, stores nothing and sends nothing from the document anywhere. Word may still say that the add-in “can read and make changes to your document”: Microsoft has one permission for the functions it uses. The DOI links open the publisher's page when you click them.</p>
@@ -33,26 +53,46 @@
 <main id="sv-text" lang="sv" hidden>
 <h1>Reference panel för Word</h1>
 <p>Visar titel, författare och år bakom <b>[12]</b> i en panel bredvid texten, för dokument där referenserna är infogade med Zotero. Du behöver inte ha Zotero själv.</p>
-<p><a href="manifest.xml" download><b>Ladda ner manifest.xml</b></a> och följ sedan stegen för din dator. Menynamnen kan skilja sig lite mellan olika versioner av Word. De engelska namnen står inom parentes.</p>
+<p>Följ stegen för din dator. Panelen installeras bara för dig, och det tar en minut. Menynamnen kan skilja sig lite mellan olika versioner av Word. De engelska namnen står inom parentes.</p>
 
 <h2>Word för Mac</h2>
+<ol>
+<li>Öppna <b>Terminal</b> (tryck ⌘ mellanslag, skriv <i>Terminal</i>), klistra in den här raden och tryck Enter:<div class="cmd"><code>curl -fsSL https://m-nightlight.github.io/word-reference-panel/install/install-mac.sh | bash</code><button type="button" data-done="Kopierat">Kopiera</button></div></li>
+<li>Om datorn frågar om Terminal får komma åt data från andra appar, välj <b>Tillåt</b>. Installationen lägger en liten fil i Words mapp.</li>
+<li>När det står <i>Done</i>, avsluta Word (⌘Q) och öppna det igen. Öppna ett dokument och välj <b>Start → Tillägg → Reference panel</b> (Home → Add-ins).</li>
+</ol>
+<details><summary>Andra sätt, och hur du tar bort panelen</summary>
+<p><b>Med en fil att dubbelklicka på:</b> <a href="install/install-mac.zip" download>install-mac.zip</a>. Datorn stoppar den första gången, eftersom den inte är signerad med ett betalt Apple-konto. Gå då till <b>Systeminställningar → Integritet och säkerhet</b>, välj <b>Öppna ändå</b> och öppna filen igen.</p>
+<p><b>För hand:</b></p>
+<p>Ladda först ner <a href="manifest.xml" download>manifest.xml</a>.</p>
 <ol>
 <li>I Finder, välj <b>Gå → Gå till mapp…</b> och klistra in <code>~/Library/Containers/com.microsoft.Word/Data/Documents</code></li>
 <li>Skapa en mapp där som heter <code>wef</code> om den inte redan finns, och lägg <code>manifest.xml</code> i den.</li>
 <li>Avsluta Word (⌘Q) och öppna det igen. Öppna ett dokument och välj <b>Start → Tillägg → Reference panel</b> (Home → Add-ins).</li>
 </ol>
+<p><b>Ta bort panelen:</b> kör samma rad i Terminal med <code>-s remove</code> tillagt sist.</p>
+</details>
 
 <h2>Word för Windows</h2>
+<ol>
+<li><a href="install/install-windows.cmd" download><b>Ladda ner installationsfilen</b></a>. Om webbläsaren tvekar, välj <b>Behåll</b> (Keep).</li>
+<li>Dubbelklicka på filen. Windows varnar, eftersom den inte är signerad med ett betalt certifikat: välj <b>Mer information → Kör ändå</b> (More info → Run anyway) eller <b>Kör</b> (Run). Det krävs inga administratörsrättigheter.</li>
+<li>När det står <i>Done</i>, stäng alla Word-fönster och öppna Word igen. Knappen <b>Reference panel</b> finns på fliken <b>Start</b> (Home).</li>
+</ol>
+<p>På en jobb- eller universitetsdator kan detta vara blockerat. Då kan IT-avdelningen lägga till <code>manifest.xml</code> åt dig.</p>
+<details><summary>Installera för hand, eller ta bort panelen</summary>
+<p>Ladda först ner <a href="manifest.xml" download>manifest.xml</a>.</p>
 <ol>
 <li>Skapa en mapp, till exempel <code>C:\WordAddins</code>, och lägg <code>manifest.xml</code> i den.</li>
 <li>Högerklicka på mappen: <b>Egenskaper → Delning → Dela…</b> (Properties → Sharing → Share). Dela den med dig själv och kopiera nätverkssökvägen som visas (till exempel <code>\\MIN-PC\WordAddins</code>).</li>
 <li>I Word: <b>Arkiv → Alternativ → Säkerhetscenter → Inställningar för Säkerhetscenter → Betrodda tilläggskataloger</b> (File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs). Klistra in sökvägen som <b>katalog-URL</b> (Catalog Url), klicka på <b>Lägg till katalog</b> (Add catalog), markera <b>Visa på menyn</b> (Show in Menu) och klicka på OK.</li>
 <li>Starta om Word. Välj <b>Start → Tillägg → Avancerat</b> eller <b>Fler tillägg</b> (Home → Add-ins → Advanced eller More Add-ins), sedan <b>Delad mapp → Reference panel → Lägg till</b> (Shared Folder → Add).</li>
 </ol>
-<p>På en jobb- eller universitetsdator kan inställningarna vara låsta. Då kan IT-avdelningen lägga till <code>manifest.xml</code> åt dig.</p>
+<p><b>Ta bort panelen:</b> öppna installationsfilen igen, skriv R och tryck Enter.</p>
+</details>
 
 <h2>Word på webben</h2>
-<p><b>Start → Tillägg → Fler tillägg → Mina tillägg → Ladda upp mitt tillägg</b> (Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in), och välj <code>manifest.xml</code>.</p>
+<p><b>Start → Tillägg → Fler tillägg → Mina tillägg → Ladda upp mitt tillägg</b> (Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in), och välj <a href="manifest.xml" download>manifest.xml</a>, som du först laddar ner.</p>
 
 <h2>Integritet</h2>
 <p>Panelen läser det öppna dokumentet inne i Word. Den ändrar ingenting, sparar ingenting och skickar ingenting från dokumentet någonstans. Word kan ändå säga att tillägget ”kan läsa och göra ändringar i dokumentet”: Microsoft har bara en behörighet för de funktioner som används. DOI-länkarna öppnar förlagets sida när du klickar på dem.</p>
@@ -67,6 +107,11 @@ function lang(){
     const a=document.querySelector('.langs [lang='+x+']');x===l?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');
   }
 }
+for(const b of document.querySelectorAll('.cmd button'))b.onclick=async()=>{
+  const c=b.previousElementSibling;
+  try{await navigator.clipboard.writeText(c.textContent);const t=b.textContent;b.textContent=b.dataset.done;setTimeout(()=>b.textContent=t,1500)}
+  catch(e){getSelection().selectAllChildren(c)}
+};
 addEventListener('hashchange',lang);lang();
 </script>
 </body></html>

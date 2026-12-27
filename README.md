@@ -6,6 +6,9 @@ styles such as IEEE. It reads what Zotero's Word plugin stores in the document, 
 
 **Install:** see `index.html`, published at https://m-nightlight.github.io/word-reference-panel/
 
+**Installers:** `install/install-windows.cmd` and `install/install-mac.sh` (the same script is in `install-mac.zip`; make it anew when
+the script changes). They fetch `manifest.xml` and register it for the current user, update it when run again, and can remove it.
+
 ## Limits
 
 - Citations must be Zotero *fields* (the default) and still linked. Citations stored as bookmarks are not read.
