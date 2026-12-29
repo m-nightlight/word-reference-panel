@@ -29,3 +29,13 @@ test('places are counted, other fields skipped, author-year has no numbers', () 
   assert.deepEqual(r.sources.map(s => [s.number, s.at]), [[1, [1, 3]], [2, [2]]]);
   assert.equal(C.collect([cite('(Lee and Berg, 2019)', 'a')]).sources[0].number, null);
 });
+
+test('margin notes: title once, then a short reminder; nothing to say gives an empty note', () => {
+  const s = (key, number, names, title, extra) => Object.assign({ key, number, names, title, year: '2020' }, extra);
+  const src = [s('a', 1, ['Lee'], 'One'), s('b', 2, ['Lee', 'Berg'], 'Two'), s('c', 3, ['Lee', 'Berg', 'Ek'], 'A long title '.repeat(12), { unsure: true })];
+  const [p, q, r] = C.marginNotes([['b', 'a', 'b'], ['c', 'a', 'b'], []], src);
+  assert.equal(p, '[1] Lee 2020. One\n[2] Lee & Berg 2020. Two');
+  assert.match(q, /^\[3\]\? Lee et al\. 2020\. A long .{60,80}…\nAbove: \[1\] Lee 2020; \[2\] Lee & Berg 2020$/);
+  assert.equal(r, '');
+  assert.deepEqual(C.marginNotes([['x'], ['x']], [s('x', null, ['Lee'], 'One')]), ['Lee 2020. One', '']);
+});

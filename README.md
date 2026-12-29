@@ -6,6 +6,10 @@ styles such as IEEE. It reads what Zotero's Word plugin stores in the document, 
 
 **Install:** see `index.html`, published at https://m-nightlight.github.io/word-reference-panel/
 
+**References in the margin of a printout:** *Print…* adds a Word comment beside each paragraph that cites something. A source
+has its title the first time and only number, author and year after that. Use a copy of the document. *Remove* takes away
+only these comments.
+
 **Installers:** `install/install-windows.cmd` and `install/install-mac.sh` (the same script is in `install-mac.zip`; make it anew when
 the script changes). They fetch `manifest.xml` and register it for the current user, update it when run again, and can remove it.
 

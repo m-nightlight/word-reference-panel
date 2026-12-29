@@ -150,6 +150,22 @@
     return out.map(f => ({ code: f.code, text: f.text }));
   }
 
-  const api = { parseCode, numbers, collect, authors, fieldsFromXml };
+  // Comments for the margin of a printout: one text per paragraph (its source keys, in order), as short as it can be.
+  // A source is given with its title the first time; later its number and author are enough, together on one line.
+  function marginNotes(paragraphs, sources) {
+    const by = new Map(sources.map(s => [s.key, s])), seen = new Set();
+    const cut = t => t.length <= 90 ? t : t.slice(0, 90).replace(/[\s,;:.–-]+\S*$/, '') + '…';
+    const label = s => [s.number != null ? '[' + s.number + ']' + (s.unsure ? '?' : '') : '', s.names.length > 2 ? s.names[0] + ' et al.' : s.names.join(' & '), s.year].filter(Boolean).join(' ');
+    return paragraphs.map(keys => {
+      const list = [...new Set(keys)].map(k => by.get(k)).filter(Boolean).sort((a, b) => (a.number || 1e9) - (b.number || 1e9));
+      const first = list.filter(s => !seen.has(s.key)), again = list.filter(s => seen.has(s.key) && s.number != null); // (Lee, 2019) needs no reminder
+      first.forEach(s => seen.add(s.key));
+      const lines = first.map(s => [label(s), cut(s.title)].filter(Boolean).join('. ').replace(/\.\. /, '. '));
+      if (again.length) lines.push('Above: ' + again.map(label).join('; '));
+      return lines.join('\n');
+    });
+  }
+
+  const api = { parseCode, marginNotes, numbers, collect, authors, fieldsFromXml };
   if (typeof module !== 'undefined') module.exports = api; else root.Cites = api;
 })(this);

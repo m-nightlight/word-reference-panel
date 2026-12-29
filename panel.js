@@ -1,4 +1,5 @@
-/* The panel beside the text. It only reads the document; nothing is changed, stored or sent. */
+/* The panel beside the text. It only reads the document, and nothing is sent. The one thing that
+   changes it is "Print…", which adds comments after a question, and can remove them. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -114,6 +115,7 @@
     $('count').textContent = DOC.sources.length ? (q.length ? list.length + ' of ' : '') + DOC.sources.length : '';
     $('all').replaceChildren(...(list.length ? list.map(s => row(s, false)) : [el('p', 'empty', DOC.sources.length ? 'Nothing matches.' : 'No Zotero citations found in this document.')]));
     $('help').hidden = DOC.sources.length > 0;
+    $('print').hidden = !(DOC.jump && DOC.sources.length);
   }
   const say = t => { $('msg').textContent = t; $('msg').hidden = !t; };
 
@@ -133,7 +135,73 @@
     } catch (e) { say('Could not go there: ' + (e.message || e)); }
   }
 
+  /* ----- comments in the margin, for a printout ----- */
+  const MARK = '\u2063\u2060\u2063'; // invisible, first in each of our comments, so that only those are removed
+  const ours = new Set(); // their ids too, in case Word drops the mark
+  async function ourComments(ctx) {
+    const cs = ctx.document.body.getComments(); cs.load('items/id,items/content'); await ctx.sync();
+    return cs.items.filter(c => ours.has(c.id) || String(c.content).startsWith(MARK));
+  }
+  async function planNotes(ctx) { // → [{field, text}]: a paragraph's references together, at its first citation
+    const fs = ctx.document.body.fields; fs.load(FIELDS); await ctx.sync();
+    const all = fs.items.map(x => ({ code: x.code, text: x.result.text })), got = Cites.collect(all);
+    const next = got.cites.slice(1).map((c, i) => fs.items[got.cites[i].index].result.paragraphs.getFirst().getRange('Whole').compareLocationWith(fs.items[c.index].result));
+    await ctx.sync();
+    const groups = [];
+    got.cites.forEach((c, i) => {
+      if (i && /^(Contains|Equal)/.test(next[i - 1].value)) groups[groups.length - 1].keys.push(...c.keys);
+      else groups.push({ field: fs.items[c.index], keys: [...c.keys] });
+    });
+    const texts = Cites.marginNotes(groups.map(g => g.keys), got.sources);
+    return groups.map((g, i) => ({ field: g.field, text: texts[i] })).filter(g => g.text);
+  }
+  // Word is asked one thing at a time: what the cursor does meanwhile waits
+  async function alone(fn) {
+    while (busy) await new Promise(r => setTimeout(r, 50));
+    busy = true; $('refresh').disabled = $('print').disabled = true;
+    try { await fn(); } catch (e) { show(['That did not work: ' + (e.message || e)], [['Close', hide]]); }
+    busy = false; $('refresh').disabled = $('print').disabled = false;
+    if (next != null) { const n = next; next = null; update(n); }
+  }
+  const hide = () => { $('margin').hidden = true; };
+  function show(lines, buttons) {
+    const acts = el('div', 'acts');
+    buttons.forEach(([label, fn, main]) => { const b = el('button', main ? 'main' : 'link', label); b.onclick = fn; acts.append(b); });
+    $('margin').replaceChildren(...lines.map(l => el('p', '', l)), acts); $('margin').hidden = false;
+  }
+  const many = n => n + (n === 1 ? ' comment' : ' comments');
+  const ask = () => alone(async () => {
+    show(['Reading the document…'], []);
+    const [n, old] = await Word.run(async ctx => [(await planNotes(ctx)).length, (await ourComments(ctx)).length]);
+    const name = decodeURIComponent(String(Office.context.document.url || '').split(/[\\/]/).pop().replace(/%(?![0-9a-f]{2})/gi, '%25'));
+    show([n ? 'Puts the references as comments in the margin, one per paragraph, so that they are printed beside the text.' : 'There are no citations to comment on.',
+      ...(n ? ['Do this in a copy of the document. This one is ' + (name ? '“' + name + '”' : 'not saved yet') + '.'] : [])],
+      [...(n ? [[old ? 'Update ' + many(n) : 'Add ' + many(n), add, true]] : []), ...(old ? [['Remove ' + many(old), remove]] : []), ['Cancel', hide]]);
+  });
+  const add = () => alone(async () => {
+    show(['Adding the comments…'], []);
+    let done = 0, total = 0;
+    try {
+      await Word.run(async ctx => {
+        const plan = await planNotes(ctx); total = plan.length;
+        (await ourComments(ctx)).forEach(c => c.delete()); await ctx.sync(); ours.clear();
+        for (let i = 0; i < plan.length; i += 25) { // some at a time, as Word has a limit on how much it takes at once
+          const made = plan.slice(i, i + 25).map(g => { const c = g.field.result.insertComment(MARK + g.text); c.load('id'); return c; });
+          await ctx.sync(); made.forEach(c => ours.add(c.id)); done += made.length;
+        }
+      });
+    } catch (e) {
+      return show(['Stopped before all ' + many(total) + ' were in: ' + (e.message || e)], [['Remove them', remove], ['Close', hide]]);
+    }
+    show(['Added ' + many(done) + '. Now choose File → Print.', 'If they are missing in the preview, choose to print the document with markup.'], [['Remove them', remove], ['Close', hide]]);
+  });
+  const remove = () => alone(async () => {
+    const n = await Word.run(async ctx => { const cs = await ourComments(ctx); cs.forEach(c => c.delete()); await ctx.sync(); return cs.length; });
+    ours.clear(); show(['Removed ' + many(n) + '. Other comments are untouched.'], [['Close', hide]]);
+  });
+
   /* ----- start ----- */
+  $('print').addEventListener('click', ask);
   $('q').addEventListener('input', drawAll);
   $('refresh').addEventListener('click', () => { if (ready) { tried.clear(); update(true); } });
   if (typeof Office === 'undefined') { say('This page is the panel of a Word add-in. Open it from Word.'); return; }
